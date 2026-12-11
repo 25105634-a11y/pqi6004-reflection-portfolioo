@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, BookOpen, ArrowUpRight } from 'lucide-react'
+import { X, ArrowUpRight } from 'lucide-react'
 import { reflections } from '../data/portfolioData'
 
 const icons = ['◎', '⌗', '↗', '◇']
@@ -27,7 +27,7 @@ function ReflectionDialog({ reflection, index, onClose }) {
 
 export default function CourseReflections() {
   const [selected, setSelected] = useState(null)
-  return <section id="reflections" className="section-pad">
+  return <section id="reflections" className="section-pad reflections-section">
     <div className="site-container">
       <div className="section-heading">
         <div><p className="eyebrow">01 // TEACHING FOUNDATIONS</p><h2 className="section-title">Course Foundations</h2></div>
@@ -42,7 +42,6 @@ export default function CourseReflections() {
         </article>)}
       </div>
       <ReflectionDialog reflection={selected === null ? null : reflections[selected]} index={selected ?? 0} onClose={() => setSelected(null)} />
-      <div className="mt-10"><div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700"><BookOpen size={16} className="text-indigo-600" /> Pedagogical &amp; Digital Toolkit</div></div>
     </div>
   </section>
 }

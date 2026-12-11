@@ -13,7 +13,7 @@ export default function JourneyTimeline() {
       </div>
       <div className="timeline-grid">
         {journey.map((node, index) => <article key={node.label} className={`timeline-node timeline-node-${index + 1}`}>
-          <div className="timeline-pin" />
+          <span className="timeline-connector" /><div className="timeline-pin" />
           <p className="eyebrow text-indigo-600">{node.label} <span className="text-slate-400">· {node.date}</span></p>
           <h3 className="mt-3 text-lg font-semibold text-slate-900">{node.title}</h3>
           <p className="mt-1 text-sm font-medium text-slate-600">{node.place}</p>

@@ -113,7 +113,7 @@ export const artifacts = [
 
 export const folders = [
   { title: 'Interactive Curriculum Concept Quiz', color: 'lavender', type: 'quiz', description: 'Check understanding of FPK, Gagné, and UbD.' },
-  { title: 'Physics EdTech Strategy Simulator', color: 'rose', type: 'simulator', description: 'Match a classroom tool to a Physics learning need.' },
+  { title: 'Live Pedagogy Poll', color: 'rose', type: 'poll', description: 'Vote for the EdTech tools that best support Physics learning.' },
   { title: 'UDL & Visitor Feedback Hub', color: 'mint', type: 'feedback', description: 'Accessibility strategies and an optional feedback form.' },
   { title: 'Arduino & Python Labs', color: 'amber', type: 'labs', description: 'Practical sensors, plotting, and classroom investigation ideas.' },
   { title: 'Differentiated Physics', color: 'sky', type: 'differentiation', description: 'Tiered scaffolds for mixed-ability and advanced learners.' },
@@ -132,3 +132,10 @@ export const simulatorPresets = {
   python: { label: 'Python & Data Viz', topic: 'Kinematics and experimental data', alignment: ['Bloom’s', 'Data literacy', 'OBE'], tradeoff: 'Keep coding demands separate from the Physics concept being assessed.', steps: ['Hook: inspect a surprising data pattern.', 'Analyze: plot position and velocity.', 'Check: infer acceleration with evidence.'] },
   flipped: { label: 'Flipped Micro-Videos', topic: 'Electromagnetism & conceptual change', alignment: ['Gagné', 'Flipped learning', 'Differentiation'], tradeoff: 'Always offer an offline equivalent and use class time actively.', steps: ['Hook: watch or read a short phenomenon prompt.', 'Discuss: solve a misconception-rich challenge.', 'Check: use an exit explanation or diagram.'] },
 }
+
+export const pollOptions = [
+  'Interactive simulations',
+  'Arduino sensors',
+  'Python data visualisation',
+  'Flipped video lessons',
+]

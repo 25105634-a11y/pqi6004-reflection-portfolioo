@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ArrowUpRight, Check, ChevronRight, ExternalLink, FolderOpen, RotateCcw, X } from 'lucide-react'
-import { artifacts, folders, quizQuestions, simulatorPresets } from '../data/portfolioData'
+import { ArrowUpRight, BarChart3, Check, ChevronRight, Cpu, ExternalLink, FileText, GraduationCap, Layers, Play, RotateCcw, Users, X } from 'lucide-react'
+import { artifacts, folders, pollOptions, quizQuestions, simulatorPresets } from '../data/portfolioData'
 
-const colors = ['bg-indigo-100 text-indigo-700', 'bg-rose-100 text-rose-700', 'bg-emerald-100 text-emerald-700', 'bg-amber-100 text-amber-700']
+const folderIcons = [Layers, BarChart3, FileText, Cpu, Users, GraduationCap]
+const artifactLabels = ['VIDEO REFLECTION', 'INFOGRAPHIC 01', 'INFOGRAPHIC 02', 'SAMPLE LESSON BLUEPRINT']
 const dimensionDetails = {
   Intellectual: 'Interpret a motion graph, compare a model with evidence, and explain an energy transfer.',
   Spiritual: 'Discuss stewardship, honesty in reporting results, and ethical use of shared resources.',
@@ -86,19 +87,27 @@ function FolderDialog({ folder, onClose }) {
   const [answers, setAnswers] = useState({})
   const [question, setQuestion] = useState(0)
   const [tool, setTool] = useState('simulations')
+  const [activity, setActivity] = useState('poll')
+  const [pollVotes, setPollVotes] = useState([0, 0, 0, 0])
+  const [hasVoted, setHasVoted] = useState(false)
+  const [votedOption, setVotedOption] = useState(null)
+  const [showPollResults, setShowPollResults] = useState(false)
   const [formUrl, setFormUrl] = useState('')
   const [showScore, setShowScore] = useState(false)
   const currentQuestion = quizQuestions[question]
   const preset = simulatorPresets[tool]
+  const totalVotes = pollVotes.reduce((sum, votes) => sum + votes, 0)
   const validFormUrl = safeEmbed(formUrl, 'form')
   if (!folder) return null
   const retake = () => { setAnswers({}); setQuestion(0); setShowScore(false) }
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <article className={`modal-panel folder-dialog folder-${folder.color} max-h-[92vh] overflow-y-auto p-6 sm:p-9`} role="dialog" aria-modal="true" aria-labelledby="folder-title">
+    <article className={`modal-panel folder-dialog folder-${folder.color} ${folder.type === 'poll' ? 'poll-dialog' : ''} max-h-[92vh] overflow-y-auto p-6 sm:p-9`} role="dialog" aria-modal="true" aria-labelledby="folder-title">
       <button onClick={onClose} aria-label="Close folder" className="modal-close"><X size={19} /></button>
-      <p className="eyebrow">BEYOND THE TEXTBOOK / LEARNING FOLDER</p>
-      <h2 id="folder-title" className="mt-3 pr-8 text-2xl font-semibold text-slate-900">{folder.title}</h2>
-      <p className="mt-2 text-sm text-slate-600">{folder.description}</p>
+      <div className={folder.type === 'poll' ? 'poll-header' : ''}>
+        <p className="eyebrow">{folder.type === 'poll' ? 'FOLDER 02 // POLL' : 'BEYOND THE TEXTBOOK / LEARNING FOLDER'}</p>
+        <h2 id="folder-title" className="mt-3 pr-8 text-2xl font-semibold text-slate-900">{folder.title}</h2>
+        <p className="mt-2 text-sm text-slate-600">{folder.description}</p>
+      </div>
       {folder.type === 'quiz' && <div className="mt-7">
         {showScore ? <div className="rounded-2xl border border-white/80 bg-white/80 p-6 text-center">
           <p className="eyebrow">QUIZ COMPLETE</p><p className="mt-3 text-4xl font-semibold text-indigo-600">{Object.values(answers).filter((answer, i) => answer === quizQuestions[i].answer).length}<span className="text-xl text-slate-400"> / 3</span></p>
@@ -123,6 +132,48 @@ function FolderDialog({ folder, onClose }) {
           <p className="mt-4 rounded-lg bg-rose-50 p-3 text-xs leading-5 text-rose-900"><strong>Trade-off to watch:</strong> {preset.tradeoff}</p>
           <ol className="mt-4 space-y-2">{preset.steps.map((step, index) => <li className="flex gap-2 text-sm text-slate-600" key={step}><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-100 font-mono text-[10px] text-indigo-700">{index + 1}</span>{step}</li>)}</ol>
         </div>
+      </div>}
+      {folder.type === 'poll' && <div className="poll-content">
+        <div className="poll-tabs" role="tablist" aria-label="Poll and strategy simulator">
+          <button role="tab" aria-selected={activity === 'poll'} className={activity === 'poll' ? 'poll-tab-active' : ''} onClick={() => setActivity('poll')}>Live poll</button>
+          <button role="tab" aria-selected={activity === 'strategy'} className={activity === 'strategy' ? 'poll-tab-active' : ''} onClick={() => setActivity('strategy')}>Strategy simulator</button>
+        </div>
+        {activity === 'poll' ? <div className="poll-panel">
+          {showPollResults ? <>
+            <h3 className="poll-question">Poll results</h3>
+            <div className="poll-options">
+              {pollOptions.map((option, index) => {
+                const percentage = totalVotes ? Math.round((pollVotes[index] / totalVotes) * 100) : 0
+                return <div key={option} className="poll-result">
+                  <div className="flex items-center justify-between gap-3"><span>{option}</span><span className="poll-result-value">{percentage}%</span></div>
+                  <div className="poll-result-track"><span style={{ width: `${percentage}%` }} /></div>
+                </div>
+              })}
+            </div>
+            <p className="poll-note">{totalVotes ? `${totalVotes} vote${totalVotes === 1 ? '' : 's'} recorded in this browser session.` : 'No votes have been recorded in this browser session.'}</p>
+            <button className="poll-results-link" onClick={() => setShowPollResults(false)}>Back to poll</button>
+          </> : <>
+            <h3 className="poll-question">Which EdTech tool impacts Physics learning most?</h3>
+            <div className="poll-options">
+              {pollOptions.map((option, index) => <button key={option} disabled={hasVoted} onClick={() => {
+                setPollVotes((current) => current.map((votes, optionIndex) => optionIndex === index ? votes + 1 : votes))
+                setHasVoted(true)
+                setVotedOption(index)
+                setShowPollResults(true)
+              }} className={`poll-option ${votedOption === index ? 'poll-option-chosen' : ''}`}><span>{option}</span><span className="poll-vote-label">{votedOption === index ? 'VOTED' : 'VOTE'}</span></button>)}
+            </div>
+            <button className="poll-results-link" onClick={() => setShowPollResults(true)}>View results without voting</button>
+            <p className="poll-note">Demo poll: votes are kept in this browser session and are not sent to a server.</p>
+          </>}
+        </div> : <div className="mt-5">
+          <div className="grid grid-cols-2 gap-2">{Object.entries(simulatorPresets).map(([key, value]) => <button key={key} className={`tool-choice ${tool === key ? 'tool-choice-active' : ''}`} onClick={() => setTool(key)}>{value.label}</button>)}</div>
+          <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <p className="eyebrow">MINI LESSON BLUEPRINT</p><h3 className="mt-2 text-lg font-semibold text-slate-900">{preset.label}</h3>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2"><div><p className="eyebrow">BEST PHYSICS TOPIC FIT</p><p className="mt-1 text-sm text-slate-700">{preset.topic}</p></div><div><p className="eyebrow">CURRICULUM ALIGNMENT</p><div className="mt-2 flex flex-wrap gap-1.5">{preset.alignment.map((tag) => <span className="tag-pill" key={tag}>{tag}</span>)}</div></div></div>
+            <p className="mt-4 rounded-lg bg-rose-50 p-3 text-xs leading-5 text-rose-900"><strong>Trade-off to watch:</strong> {preset.tradeoff}</p>
+            <ol className="mt-4 space-y-2">{preset.steps.map((step, index) => <li className="flex gap-2 text-sm text-slate-600" key={step}><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-100 font-mono text-[10px] text-indigo-700">{index + 1}</span>{step}</li>)}</ol>
+          </div>
+        </div>}
       </div>}
       {folder.type === 'feedback' && <div className="mt-7 grid gap-5 md:grid-cols-2">
         <div className="rounded-2xl border border-white/80 bg-white/80 p-5"><p className="eyebrow">ACCESS BY DESIGN</p><ul className="mt-3 space-y-3 text-sm leading-6 text-slate-600">{['Offer a downloadable or printed alternative when connectivity is limited.', 'Use short screen activities with discussion, hands-on work, and breaks.', 'Provide captions, readable contrast, keyboard access, and multiple ways to respond.'].map((text) => <li key={text} className="flex gap-2"><Check className="mt-1 shrink-0 text-emerald-600" size={15} />{text}</li>)}</ul></div>
@@ -153,22 +204,42 @@ function FolderDialog({ folder, onClose }) {
 export default function ArtifactsAndFolders() {
   const [artifactOpen, setArtifactOpen] = useState(null)
   const [folderOpen, setFolderOpen] = useState(null)
-  const artifactTransforms = ['-rotate-2', 'rotate-[1.5deg]', '-rotate-1', 'rotate-2']
+  const artifactTransforms = ['artifact-tilt-left', 'artifact-tilt-right', 'artifact-tilt-left-soft', 'artifact-tilt-right-soft']
   return <section id="artifacts" className="section-pad section-muted">
     <div className="site-container">
       <div className="section-heading">
-        <div><p className="eyebrow">04 // ARTIFACTS &amp; INTERACTIVE HUB</p><h2 className="section-title">Beyond the Textbook<span className="text-indigo-600">.</span></h2></div>
-        <p className="max-w-md text-sm leading-6 text-slate-500">A collection of planning artifacts, classroom ideas, and small interactive tools built from this course.</p>
+        <div><p className="eyebrow text-indigo-600">04 // MULTIMEDIA ARTIFACTS</p><h2 className="section-title">Visual Artifacts &amp; Reflection</h2></div>
+        <span className="expand-hint"><ArrowUpRight size={14} /> Click any card to expand</span>
       </div>
+      <div className="artifact-divider" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {artifacts.map((artifact, index) => <button key={artifact.title} onClick={() => setArtifactOpen(index)} className={`artifact-card ${artifactTransforms[index]}`}>
-          <span className={`artifact-icon ${colors[index]}`}>{['▶', '◎', '↗', '▦'][index]}</span><span className="eyebrow mt-6">{artifact.kind}</span><strong className="mt-2 text-lg leading-6 text-slate-900">{artifact.title}</strong><span className="mt-3 text-sm leading-6 text-slate-500">{artifact.detail}</span><span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-indigo-600">Explore artifact <ArrowUpRight size={14} /></span>
+          <span className={`artifact-preview artifact-preview-${index}`} aria-hidden="true">
+            {index === 0 && <span className="artifact-play"><Play size={24} fill="currentColor" /></span>}
+            {index === 1 && <span className="jeri-art">{['J', 'E', 'R', 'I'].map((letter) => <i key={letter}>{letter}</i>)}</span>}
+            {index === 2 && <span className="flow-art"><i>1–3</i><b>→</b><i>4–7</i><b>→</b><i>8–9</i></span>}
+            {index === 3 && <span className="blueprint-art"><i /><i /><i /><i /><i /><i /></span>}
+          </span>
+          <span className={`eyebrow artifact-kind artifact-kind-${index}`}>{artifactLabels[index]}</span>
+          <strong className="artifact-title">{artifact.title}</strong>
+          <span className="artifact-open">Open <ArrowUpRight size={15} /></span>
         </button>)}
       </div>
       <div className="mt-20">
-        <div className="mb-7 flex flex-col justify-between gap-2 sm:flex-row sm:items-end"><div><p className="eyebrow">INTERACTIVE LEARNING HUB</p><h3 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Small tools, practical ideas.</h3></div><p className="text-sm text-slate-500">Select a folder to open its activity</p></div>
+        <div className="folder-heading"><h3>Beyond the textbook.</h3><p>Interactive elements, polls, and classroom applications.</p></div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {folders.map((folder, index) => <button key={folder.title} onClick={() => setFolderOpen(folder)} className={`folder-card folder-${folder.color}`}><span className="folder-tab" /><span className="flex items-start justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/80 text-indigo-700"><FolderOpen size={19} /></span><span className="font-mono text-xs text-slate-500">0{index + 1}</span></span><strong className="mt-6 block text-lg leading-6 text-slate-900">{folder.title}</strong><span className="mt-2 block text-sm leading-6 text-slate-600">{folder.description}</span><span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-indigo-700">Open folder <ChevronRight size={15} /></span></button>)}
+          {folders.map((folder, index) => {
+            const Icon = folderIcons[index]
+            return <button key={folder.title} onClick={() => setFolderOpen(folder)} className={`folder-card folder-${folder.color}`} aria-label={`Open ${folder.title}`}>
+              <span className="folder-tab" aria-hidden="true" />
+              <span className="folder-paper" aria-hidden="true"><span className="eyebrow">{['QUIZ', 'STRATEGY', 'FORM', 'LABS', 'SUPPORT', 'REFLECTION'][index]}</span><i /><i /></span>
+              <span className="folder-front">
+                <span className="folder-front-top"><span className="folder-icon"><Icon size={20} /></span><span className="font-mono text-xs text-slate-500">0{index + 1}</span></span>
+                <strong className="folder-title">{folder.title}</strong>
+                <span className="folder-description">{folder.description}</span>
+              </span>
+            </button>
+          })}
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, X, ArrowDown, Sparkles } from 'lucide-react'
+import { ChevronDown, X, Sparkles } from 'lucide-react'
 import { goals } from '../data/portfolioData'
 
 export default function HeroGoals() {
@@ -10,9 +10,8 @@ export default function HeroGoals() {
       <div className="site-container relative py-20 sm:py-28">
         <div className="max-w-4xl">
           <div className="eyebrow mb-6"><Sparkles size={13} /> PQI6004 <span className="text-slate-300">•</span> DIGITAL REFLECTION PORTFOLIO</div>
-          <h1 className="max-w-4xl text-4xl font-semibold leading-[1.12] tracking-[-.045em] text-slate-950 sm:text-6xl lg:text-[4.35rem]">Bridging Curriculum Theory <span className="text-indigo-600">&amp; Physics Pedagogy.</span></h1>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">Exploring how foundational curriculum frameworks, instructional design, and digital learning environments transform how I teach and inspire learners—first across education, then in the Physics classroom.</p>
-          <a href="#reflections" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-indigo-700 hover:text-indigo-900">Explore my reflections <ArrowDown size={16} /></a>
+          <h1 className="hero-title">Bridging Curriculum Theory <span className="text-indigo-600">&amp; Physics Pedagogy.</span></h1>
+          <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-600">Exploring how foundational curriculum frameworks, instructional design models, and digital learning environments transform how I teach and inspire learners—especially in Physics.</p>
         </div>
         <div className="mt-16 border-t border-slate-200/80 pt-7">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
